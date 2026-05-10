@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Atenza - Smart Attendance</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2a2a5e 100%);
+  color: white;
+  overflow-x: hidden;
+}
+
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#ff6b6b, #feca57);
+  border-radius: 4px;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 60px;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  backdrop-filter: blur(20px);
+  background: rgba(15, 15, 35, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -1px;
+}
+
+.login-btn {
+  padding: 14px 35px;
+  border: 2px solid transparent;
+  background: linear-gradient(45deg, #ff6b6b, #feca57);
+  color: white;
+  cursor: pointer;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s;
+}
+
+.login-btn:hover::before {
+  left: 100%;
+}
+
+.login-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 20px 40px rgba(255, 107, 107, 0.4);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.hero h1 {
+  font-size: clamp(60px, 10vw, 100px);
+  font-weight: 900;
+  margin-bottom: 20px;
+  line-height: 1;
+  background: linear-gradient(45deg, #fff, #f0f0ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p {
+  font-size: clamp(20px, 4vw, 28px);
+  margin-bottom: 40px;
+  max-width: 700px;
+  opacity: 0.95;
+  line-height: 1.6;
+}
+
+.cta-btn {
+  padding: 20px 50px;
+  border: none;
+  background: linear-gradient(45deg, #ff6b6b, #feca57);
+  color: white;
+  cursor: pointer;
+  border-radius: 50px;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 25px 50px rgba(255, 107, 107, 0.4);
+  position: relative;
+  z-index: 2;
+}
+
+
+.features {
+  padding: 150px 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 48px;
+  font-weight: 900;
+  margin-bottom: 80px;
+  background: linear-gradient(45deg, #ff6b6b, #feca57);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 50px;
+}
+
+.feature-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 50px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff6b6b);
+  background-size: 300% 100%;
+  animation: gradientShift 3s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.feature-icon {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 30px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  position: relative;
+}
+
+.feature-1 .feature-icon {
+  background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+  box-shadow: 0 20px 40px rgba(255, 107, 107, 0.3);
+}
+
+.feature-2 .feature-icon {
+  background: linear-gradient(135deg, #48dbfb, #7aebfb);
+  box-shadow: 0 20px 40px rgba(72, 219, 251, 0.3);
+}
+
+.feature-3 .feature-icon {
+  background: linear-gradient(135deg, #feca57, #ffd689);
+  box-shadow: 0 20px 40px rgba(254, 202, 87, 0.3);
+}
+
+.feature-card h3 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.feature-card p {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* Stats Section */
+.stats {
+  padding: 100px 60px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: center;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 40px;
+  margin-top: 60px;
+}
+
+.stat-item h4 {
+  font-size: 64px;
+  font-weight: 900;
+  background: linear-gradient(45deg, #ff6b6b, #feca57);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+}
+
+.stat-item p {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Footer */
+.footer {
+  padding: 60px 60px 40px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer p {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+
+@media (max-width: 768px) {
+  .navbar, .features, .stats, .footer { padding-left: 20px; padding-right: 20px; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .hero { padding: 120px 20px 60px; }
+}
+</style>
+
+</head>
+
+<body>
+
+<canvas class="hero-bg" id="heroCanvas"></canvas>
+
+
+<div class="navbar">
+  <div class="logo">Atenza</div>
+  <button class="login-btn" onclick="goToLogin()">Login</button>
+</div>
+
+
+<div class="hero">
+  <h1 class="hero-title">Smart Attendance<br><span style="background: linear-gradient(45deg, #ff6b6b, #feca57); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Management System</span></h1>
+  <p>Reduces manual work • Sends email alerts to absent students • PDF reports with bar charts</p>
+  <button class="cta-btn" onclick="goToLogin()">Login Now</button>
+</div>
+
+<section class="features">
+  <h2 class="section-title">Key Features</h2>
+  
+  <div >
+    <div class="feature-card feature-1">
+      <div class="feature-icon">⚡</div>
+      <h3>Reduces Manual Work</h3>
+      <p>Automate 95% of attendance tasks. One-click marking, bulk uploads, Save 5+ hours weekly.</p>
+    </div>
+
+    <div class="feature-card feature-2">
+      <div class="feature-icon">📧</div>
+      <h3>Email Absent Students</h3>
+      <p>Auto-sends personalized emails to absent students & parents. Custom templates, instant delivery.</p>
+    </div>
+
+    <div class="feature-card feature-3">
+      <div class="feature-icon">📊</div>
+      <h3>PDF Reports with Charts</h3>
+      <p>Professional PDFs with bar charts, pie charts & analytics. Fully customizable & branded.</p>
+    </div>
+  </div>
+</section>
+
+
+<section class="stats">
+  <h2 class="section-title" style="font-size: 42px;">Proven Results</h2>
+  <div class="stats-grid">
+    <div class="stat-item">
+      <h4>10K+</h4>
+      <p>Institutions</p>
+    </div>
+    <div class="stat-item">
+      <h4>500K+</h4>
+      <p>Students</p>
+    </div>
+    <div class="stat-item">
+      <h4>99.9%</h4>
+      <p>Accuracy</p>
+    </div>
+    <div class="stat-item">
+      <h4>24/7</h4>
+      <p>Access</p>
+    </div>
+  </div>
+</section>
+
+
+<div class="footer">
+  <p>© 2026 Atenza | Smart Attendance Management System</p>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+
+const canvas = document.getElementById('heroCanvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+for(let i = 0; i < 100; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5,
+    radius: Math.random() * 2 + 1
+  });
+}
+
+function animateCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.1 + Math.random() * 0.2})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+
+gsap.from(".navbar", { y: -100, opacity: 0, duration: 1, ease: "power3.out" });
+
+gsap.timeline()
+  .from(".hero-title", { y: 100, opacity: 0, duration: 1.2, ease: "back.out(1.7)" })
+  .from(".hero p", { y: 50, opacity: 0, duration: 1, ease: "power3.out" }, "-=0.5")
+  .from(".cta-btn", { scale: 0.8, opacity: 0, duration: 1, ease: "back.out(1.7)" }, "-=0.3");
+
+gsap.from(".feature-card", {
+  scrollTrigger: {
+    trigger: ".features",
+    start: "top 85%"
+  },
+  y: 100,
+  opacity: 0,
+  duration: 0.8,
+  stagger: 0.15,
+  ease: "back.out(1.7)"
+});
+
+
+gsap.from(".stat-item", {
+  scrollTrigger: {
+    trigger: ".stats",
+    start: "top 85%"
+  },
+  y: 50,
+  opacity: 0,
+  duration: 0.8,
+  stagger: 0.1,
+  ease: "power3.out"
+});
+
+
+gsap.to(".hero-title", {
+  scale: 1.02,
+  duration: 2,
+  yoyo: true,
+  repeat: -1,
+  ease: "power2.inOut"
+});
+
+gsap.to(".feature-icon", {
+  rotation: 360,
+  duration: 20,
+  repeat: -1,
+  ease: "none"
+});
+
+// Button interactions - ALL LOGIN BUTTONS
+document.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('mouseenter', () => {
+    gsap.to(btn, { scale: 1.05, duration: 0.3, ease: "back.out(1.7)" });
+  });
+  btn.addEventListener('mouseleave', () => {
+    gsap.to(btn, { scale: 1, duration: 0.3, ease: "power2.out" });
+  });
+});
+
+function goToLogin() {
+  window.location.href = "../index.html";
+}
+</script>
+
+</body>
+</html>
